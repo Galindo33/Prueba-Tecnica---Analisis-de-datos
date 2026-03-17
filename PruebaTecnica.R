@@ -90,7 +90,7 @@ Asistencia_Participantes <- Datos_Unicos %>%
 # ---------------------------------------------------
 Asistencia_Participantes <- Asistencia_Participantes %>%
   mutate(
-    Total_Asistencia = sesion1 + sesion2 + sesion3 + sesion4 + sesion5
+    Total_Asistencia = rowSums(across(starts_with("sesion")))
   )
 
 
@@ -100,7 +100,7 @@ Asistencia_Participantes <- Asistencia_Participantes %>%
 # *NOTA IMPORTANTE*
 # ------------------------------------------------------------------------
 # Se identificaron posibles duplicados asociados a errores 
-# tipográficos en los nombres (diferencias de almenos un caracter).
+# tipográficos en los nombres (diferencias de al menos un caracter).
 # Este tipo de inconsistencias podría resolverse aplicando técnicas 
 # de similitud de cadenas como distancia de Levenshtein para identificar
 # registros potencialmente pertenecientes a la misma persona.
@@ -146,10 +146,26 @@ data.frame(
 Menor_Desempeno <- Asistencia_Participantes %>%
   filter(Total_Asistencia == min(Total_Asistencia))
 
+
+# *VISUALIZACION*
+
+# -------------------------------------------------------
+# Se genera un histograma para analizar la distribución
+# del total de sesiones asistidas por los participantes.
+# -------------------------------------------------------
+ggplot(Asistencia_Participantes, aes(x = Total_Asistencia)) +
+  geom_histogram(binwidth = 1) +
+  labs(
+    title = "Distribución de asistencia al curso",
+    x = "Total de sesiones asistidas",
+    y = "Número de participantes"
+  )
+
+
 # *NOTA IMPORTANTE* 
 # Se debe considerar que en el dataframe de los resultados 
-# es posible que aparescan registros que contienen errores 
-# tipograficos o de captura, por lo cual la presicion del 
+# es posible que aparezcan registros que contienen errores 
+# tipograficos o de captura, por lo cual la precicion del 
 # analisis dependera de la correcion de estos errores, al tratarse
 # de nombres de personas es muy arriesgado automatizar la solucion
 # pues no hay una regla que determine su correcta escritura.
